@@ -8,8 +8,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * Simple vector icons drawn with Canvas, so the app needs no icon dependency and
@@ -119,6 +123,26 @@ fun MutedIcon(color: Color, size: Dp = 22.dp) = Canvas(Modifier.size(size)) {
     val s = w * 0.08f
     drawLine(color, Offset(w * 0.62f, h * 0.38f), Offset(w * 0.82f, h * 0.62f), s, StrokeCap.Round)
     drawLine(color, Offset(w * 0.82f, h * 0.38f), Offset(w * 0.62f, h * 0.62f), s, StrokeCap.Round)
+}
+
+@Composable
+fun SettingsIcon(color: Color, size: Dp = 22.dp) = Canvas(Modifier.size(size)) {
+    val w = this.size.width
+    val center = Offset(w / 2f, this.size.height / 2f)
+    // 8 teeth, then the ring of the gear on top
+    for (i in 0 until 8) {
+        val a = i * PI.toFloat() / 4f
+        val dx = cos(a)
+        val dy = sin(a)
+        drawLine(
+            color,
+            Offset(center.x + dx * w * 0.28f, center.y + dy * w * 0.28f),
+            Offset(center.x + dx * w * 0.45f, center.y + dy * w * 0.45f),
+            w * 0.13f,
+            StrokeCap.Butt,
+        )
+    }
+    drawCircle(color, radius = w * 0.25f, center = center, style = Stroke(width = w * 0.13f))
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRoundRectCompat(

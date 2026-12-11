@@ -7,8 +7,11 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.content.ContextCompat
+import com.frank.intervaltimer.model.AppSettings
 import com.frank.intervaltimer.model.Phase
 import com.frank.intervaltimer.model.PhaseType
+import com.frank.intervaltimer.model.SoundEvent
+import com.frank.intervaltimer.model.SoundPack
 import com.frank.intervaltimer.model.TimerConfig
 import com.frank.intervaltimer.service.TimerService
 import kotlinx.coroutines.CoroutineScope
@@ -18,6 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,6 +38,7 @@ object TimerController {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var tickJob: Job? = null
+    private var previewJob: Job? = null
 
     private val _state = MutableStateFlow<RunState?>(null)
     val state: StateFlow<RunState?> = _state.asStateFlow()
@@ -53,7 +58,7 @@ object TimerController {
     private var muted = false
 
     // --- scheduled beeps (offset seconds from start) ---
-    private data class Beep(val offset: Double, val freq: Double, val dur: Double)
+    private data class Beep(val offset: Double, val event: SoundEvent)
 
     private var beepList: List<Beep> = emptyList()
     private var beepPtr = 0
@@ -61,7 +66,7 @@ object TimerController {
     fun init(context: Context) {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
-        beeper = Beeper()
+        beeper = Beeper(appContext).also { it.setPack(AppSettings.soundPack(appContext)) }
         vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             (appContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
         } else {
@@ -115,8 +120,7 @@ object TimerController {
         while (i < phases.size - 1 && e >= phases[i].end) i++
         val next = phases.getOrNull(i + 1)
         if (next == null) {
-            if (!muted) playFinishSound()
-            finish()
+            finish() // plays the finish sound
             return
         }
         val ref = pausedAt ?: System.currentTimeMillis()
@@ -136,16 +140,44 @@ object TimerController {
         _state.value = null
     }
 
-    /** Preview tone for the edit screen's volume slider. */
+    /** Preview for the edit screen's volume slider: a countdown tick, then "work". */
     fun preview(volume: Float) {
         val b = beeper ?: return
-        b.setVolume(volume)
-        b.play(880.0, 0.12)
-        scope.launch {
-            delay(260)
-            b.play(1175.0, 0.5)
+        previewJob?.cancel()
+        b.play(SoundEvent.TICK, volume)
+        previewJob = scope.launch {
+            delay(300)
+            b.play(SoundEvent.WORK, volume)
         }
     }
+
+    /**
+     * Switches every timer to [pack] (the caller saves the choice) and plays it the way it
+     * sounds at the end of a segment: "3, 2, 1, go".
+     */
+    fun previewPack(pack: SoundPack) {
+        val b = beeper ?: return
+        b.setPack(pack)
+        previewJob?.cancel()
+        previewJob = scope.launch {
+            // a freshly picked pack takes a moment to load; start once it's ready so the
+            // first tick isn't late and on top of the second one
+            withTimeoutOrNull(1500) { while (!b.isReady()) delay(20) }
+            repeat(3) {
+                b.play(SoundEvent.TICK, PREVIEW_VOLUME)
+                delay(400)
+            }
+            b.play(SoundEvent.WORK, PREVIEW_VOLUME)
+        }
+    }
+
+    /** Plays one sound of the current pack (the settings screen's listen buttons). */
+    fun previewEvent(event: SoundEvent) {
+        previewJob?.cancel()
+        beeper?.play(event, PREVIEW_VOLUME)
+    }
+
+    private const val PREVIEW_VOLUME = 0.8f
 
     // ---------------------------------------------------------------
 
@@ -172,7 +204,7 @@ object TimerController {
         if (pausedAt == null) {
             while (beepPtr < beepList.size && beepList[beepPtr].offset <= e) {
                 val b = beepList[beepPtr]
-                if (!muted) beeper?.play(b.freq, b.dur)
+                if (!muted) beeper?.play(b.event)
                 beepPtr++
             }
         }
@@ -262,13 +294,12 @@ object TimerController {
         val list = ArrayList<Beep>()
         for (p in phases) {
             if (p.type != PhaseType.PREP) {
-                val freq = if (p.type == PhaseType.WORK) 1175.0 else 587.0
-                val dur = if (p.type == PhaseType.WORK) 0.5 else 0.7
-                list.add(Beep(p.start.toDouble(), freq, dur))
+                val event = if (p.type == PhaseType.WORK) SoundEvent.WORK else SoundEvent.REST
+                list.add(Beep(p.start.toDouble(), event))
             }
             for (k in 3 downTo 1) {
                 val s = p.end - k
-                if (s > p.start + 0.5) list.add(Beep(s.toDouble(), 880.0, 0.12))
+                if (s > p.start + 0.5) list.add(Beep(s.toDouble(), SoundEvent.TICK))
             }
         }
         list.sortBy { it.offset }
@@ -282,9 +313,7 @@ object TimerController {
     }
 
     private fun playFinishSound() {
-        beeper?.play(1175.0, 0.15)
-        beeper?.play(1175.0, 0.15)
-        beeper?.play(1568.0, 0.8)
+        beeper?.play(SoundEvent.FINISH)
     }
 
     private fun vibrate(ms: Long) {

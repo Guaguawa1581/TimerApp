@@ -17,7 +17,7 @@ data class Phase(
 /** A saved timer preset. All durations are in whole seconds. */
 data class TimerConfig(
     val id: String = UUID.randomUUID().toString(),
-    val name: String = "未命名計時器",
+    val name: String = "Timer",
     val work: Int = 40,
     val rest: Int = 0,
     val rounds: Int = 1,
@@ -59,7 +59,7 @@ data class TimerConfig(
             vibrate: Boolean = true,
         ): TimerConfig = TimerConfig(
             id = if (!id.isNullOrBlank()) id else UUID.randomUUID().toString(),
-            name = (name ?: "").trim().take(30).ifBlank { "未命名計時器" },
+            name = (name ?: "").trim().take(30).ifBlank { "Timer" },
             work = work.coerceIn(1, 3599),
             rest = rest.coerceIn(0, 3599),
             rounds = rounds.coerceIn(1, 99),

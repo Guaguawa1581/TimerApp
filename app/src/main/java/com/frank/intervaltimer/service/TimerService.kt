@@ -19,6 +19,7 @@ import com.frank.intervaltimer.engine.RunState
 import com.frank.intervaltimer.engine.TimerController
 import com.frank.intervaltimer.model.PhaseType
 import com.frank.intervaltimer.model.fmtTime
+import com.frank.intervaltimer.model.withAppLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +37,11 @@ class TimerService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    // notification text follows the language picked in settings
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppLanguage())
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -83,24 +89,27 @@ class TimerService : Service() {
         when {
             st == null -> {
                 title = getString(R.string.app_name)
-                text = "準備中"
+                text = getString(R.string.notif_starting)
             }
             st.done -> {
                 title = st.config.name
-                text = "完成 · ${st.config.rounds} 回合"
+                text = resources.getQuantityString(R.plurals.notif_done, st.config.rounds, st.config.rounds)
             }
             else -> {
-                val phase = when (st.phaseType) {
-                    PhaseType.PREP -> "準備"
-                    PhaseType.WORK -> "運動"
-                    PhaseType.REST -> "休息"
-                    else -> ""
-                }
-                val rounds = if (st.phaseType == PhaseType.PREP) ""
-                else " · 第 ${st.currentRound}/${st.config.rounds} 回合"
-                val paused = if (st.paused) "（已暫停）" else ""
-                title = "$phase ${fmtTime(st.remaining)}$paused"
-                text = "${st.config.name}$rounds"
+                val phase = getString(
+                    when (st.phaseType) {
+                        PhaseType.PREP -> R.string.phase_prep
+                        PhaseType.WORK -> R.string.phase_work
+                        PhaseType.REST -> R.string.phase_rest
+                        PhaseType.DONE -> R.string.phase_done
+                    }
+                )
+                title = getString(
+                    if (st.paused) R.string.notif_title_paused else R.string.notif_title,
+                    phase, fmtTime(st.remaining),
+                )
+                text = if (st.phaseType == PhaseType.PREP) st.config.name
+                else st.config.name + " · " + getString(R.string.notif_round, st.currentRound, st.config.rounds)
             }
         }
 
@@ -120,7 +129,7 @@ class TimerService : Service() {
 
     private fun createChannel() {
         val channel = NotificationChannel(
-            CHANNEL, "計時器", NotificationManager.IMPORTANCE_LOW
+            CHANNEL, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW
         ).apply {
             setShowBadge(false)
             setSound(null, null)

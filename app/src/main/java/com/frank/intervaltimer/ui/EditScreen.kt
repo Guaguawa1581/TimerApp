@@ -46,6 +46,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.frank.intervaltimer.R
 import com.frank.intervaltimer.engine.TimerController
 import com.frank.intervaltimer.model.TimerConfig
 import com.frank.intervaltimer.model.fmtTime
@@ -70,7 +72,8 @@ fun EditScreen(
     onDelete: (String) -> Unit,
 ) {
     val c = AppTheme.colors
-    val base = remember(existing, newIndex) { existing ?: newTimerDraft(newIndex) }
+    val defaultName = stringResource(R.string.default_timer_name, newIndex)
+    val base = remember(existing, newIndex) { existing ?: newTimerDraft(defaultName) }
 
     var name by remember { mutableStateOf(base.name) }
     var work by remember { mutableIntStateOf(base.work) }
@@ -104,7 +107,7 @@ fun EditScreen(
                 contentAlignment = Alignment.Center,
             ) { BackIcon(c.ink, 24.dp) }
             Text(
-                if (existing != null) "編輯計時器" else "新增計時器",
+                stringResource(if (existing != null) R.string.edit_title_edit else R.string.edit_title_new),
                 color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold,
             )
         }
@@ -124,7 +127,7 @@ fun EditScreen(
                     .padding(16.dp),
                 decorationBox = { inner ->
                     Box {
-                        if (name.isEmpty()) Text("計時器名稱", color = c.muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        if (name.isEmpty()) Text(stringResource(R.string.edit_name_hint), color = c.muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         inner()
                     }
                 },
@@ -134,21 +137,21 @@ fun EditScreen(
         // work / rest / rounds steppers
         GroupBox {
             StepperRow(
-                label = "運動", hint = "每回合做多久", keyColor = c.work,
+                label = stringResource(R.string.phase_work), hint = stringResource(R.string.hint_work), keyColor = c.work,
                 value = work, isTime = true,
                 onStep = { count, dir -> work = bump(work, true, 5, dir, count, 5, 3599) },
                 onCommit = { work = it.coerceIn(1, 3599) },
             )
-            Divider()
+            GroupDivider()
             StepperRow(
-                label = "休息", hint = "回合之間，0:00 代表不休息", keyColor = c.rest,
+                label = stringResource(R.string.phase_rest), hint = stringResource(R.string.hint_rest), keyColor = c.rest,
                 value = rest, isTime = true,
                 onStep = { count, dir -> rest = bump(rest, true, 5, dir, count, 0, 3599) },
                 onCommit = { rest = it.coerceIn(0, 3599) },
             )
-            Divider()
+            GroupDivider()
             StepperRow(
-                label = "回合", hint = "要做幾組", keyColor = null,
+                label = stringResource(R.string.label_rounds), hint = stringResource(R.string.hint_rounds), keyColor = null,
                 value = rounds, isTime = false,
                 onStep = { count, dir -> rounds = bump(rounds, false, 1, dir, count, 1, 99) },
                 onCommit = { rounds = it.coerceIn(1, 99) },
@@ -159,8 +162,8 @@ fun EditScreen(
         GroupBox {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column {
-                    Text("開始前倒數", color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("按下開始後，先給你時間就定位", color = c.muted, fontSize = 12.sp)
+                    Text(stringResource(R.string.label_prep), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.hint_prep), color = c.muted, fontSize = 12.sp, lineHeight = HintLineHeight)
                 }
                 Row(
                     Modifier
@@ -170,8 +173,8 @@ fun EditScreen(
                         .padding(3.dp),
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    val opts = listOf(0 to "不倒數", 5 to "5 秒", 10 to "10 秒", 15 to "15 秒")
-                    opts.forEach { (v, lbl) ->
+                    listOf(0, 5, 10, 15).forEach { v ->
+                        val lbl = if (v == 0) stringResource(R.string.prep_off) else stringResource(R.string.prep_seconds, v)
                         val sel = prep == v
                         Box(
                             Modifier
@@ -187,11 +190,11 @@ fun EditScreen(
                     }
                 }
             }
-            Divider()
+            GroupDivider()
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column {
-                    Text("提示音量", color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("只套用在這組計時器，上限是手機目前的音量", color = c.muted, fontSize = 12.sp)
+                    Text(stringResource(R.string.label_volume), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.hint_volume), color = c.muted, fontSize = 12.sp, lineHeight = HintLineHeight)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Slider(
@@ -211,10 +214,10 @@ fun EditScreen(
                             .background(c.surface2)
                             .clickable { TimerController.preview(volumePct / 100f) }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
-                    ) { Text("試聽", color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text(stringResource(R.string.action_test), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
                 }
             }
-            Divider()
+            GroupDivider()
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -224,8 +227,8 @@ fun EditScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("換段震動", color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("換到下一段和完成時，手機震動一下", color = c.muted, fontSize = 12.sp)
+                    Text(stringResource(R.string.label_vibrate), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.hint_vibrate), color = c.muted, fontSize = 12.sp, lineHeight = HintLineHeight)
                 }
                 Switch(
                     checked = vibrate,
@@ -241,14 +244,16 @@ fun EditScreen(
         // preview
         Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PhaseStrip(previewConfig, height = 20.dp, modifier = Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("總長", color = c.muted, fontSize = 13.sp)
+                    Text(stringResource(R.string.label_total), color = c.muted, fontSize = 13.sp)
                     Text(fmtTime(previewConfig.total), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                 }
+                // 說明吃掉剩下的寬度、靠右；英文太長時在自己的範圍內換行，不會壓到總長。
                 Text(
-                    if (rest > 0) "最後一回合做完就結束，不再休息" else "回合之間不休息，連續做完",
-                    color = c.muted, fontSize = 13.sp,
+                    stringResource(if (rest > 0) R.string.note_ends_without_rest else R.string.note_no_rest),
+                    color = c.muted, fontSize = 13.sp, lineHeight = HintLineHeight,
+                    textAlign = TextAlign.End, modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -273,7 +278,7 @@ fun EditScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        if (deleteArmed) "再按一次刪除" else "刪除",
+                        stringResource(if (deleteArmed) R.string.action_delete_confirm else R.string.action_delete),
                         color = if (deleteArmed) c.onPhase else c.work,
                         fontSize = 16.sp, fontWeight = FontWeight.Bold,
                     )
@@ -289,7 +294,7 @@ fun EditScreen(
                         onSave(
                             TimerConfig.sanitize(
                                 base.id,
-                                name.ifBlank { "計時器 $newIndex" },
+                                name.ifBlank { defaultName },
                                 work, rest, rounds, prep, volumePct / 100f, false, vibrate,
                             )
                         )
@@ -297,28 +302,11 @@ fun EditScreen(
                     .heightIn(min = 52.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("儲存", color = c.bg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.action_save), color = c.bg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(8.dp))
     }
-}
-
-@Composable
-private fun GroupBox(content: @Composable () -> Unit) {
-    val c = AppTheme.colors
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .border(BorderStroke(1.dp, c.line), RoundedCornerShape(18.dp))
-            .background(c.surface),
-    ) { content() }
-}
-
-@Composable
-private fun Divider() {
-    Box(Modifier.fillMaxWidth().height(1.dp).background(AppTheme.colors.line))
 }
 
 @Composable
@@ -345,7 +333,7 @@ private fun StepperRow(
                 if (keyColor != null) KeyDot(keyColor)
                 Text(label, color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
-            Text(hint, color = c.muted, fontSize = 12.sp)
+            Text(hint, color = c.muted, fontSize = 12.sp, lineHeight = HintLineHeight)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             StepButton(onStep = { onStep(it, -1) }) { MinusIcon(c.ink, 18.dp) }

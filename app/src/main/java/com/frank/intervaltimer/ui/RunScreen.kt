@@ -35,11 +35,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.frank.intervaltimer.R
 import com.frank.intervaltimer.engine.RunState
 import com.frank.intervaltimer.model.PhaseType
 import com.frank.intervaltimer.model.fmtTime
@@ -117,7 +120,7 @@ fun RunScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    phaseLabel(state.phaseType),
+                    phaseLabel(state.phaseType).uppercase(),
                     color = onP,
                     fontSize = 40.sp,
                     fontWeight = FontWeight.Bold,
@@ -139,7 +142,7 @@ fun RunScreen(
                             .clip(RoundedCornerShape(999.dp))
                             .background(onP)
                             .padding(horizontal = 12.dp, vertical = 3.dp),
-                    ) { Text("已暫停", color = phase, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp) }
+                    ) { Text(stringResource(R.string.run_paused), color = phase, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp) }
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(roundText(state), color = onP.copy(alpha = 0.92f), fontSize = 16.sp)
@@ -178,8 +181,8 @@ fun RunScreen(
 
                 if (state.done) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BottomBtn("再來一次", filled = false, onClick = onRestart, modifier = Modifier.weight(1f))
-                        BottomBtn("回列表", filled = true, onClick = onStop, modifier = Modifier.weight(1f))
+                        BottomBtn(stringResource(R.string.action_again), filled = false, onClick = onRestart, modifier = Modifier.weight(1f))
+                        BottomBtn(stringResource(R.string.action_back_to_list), filled = true, onClick = onStop, modifier = Modifier.weight(1f))
                     }
                 } else {
                     Row(
@@ -295,7 +298,7 @@ private fun ConfirmEnd(onKeep: () -> Unit, onEnd: () -> Unit) {
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("要結束這次訓練嗎？", color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.confirm_end_title), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
                     Modifier
@@ -305,7 +308,7 @@ private fun ConfirmEnd(onKeep: () -> Unit, onEnd: () -> Unit) {
                         .clickable { onKeep() }
                         .heightIn(min = 50.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("繼續訓練", color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.action_keep_going), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                 Box(
                     Modifier
                         .weight(1f)
@@ -314,33 +317,38 @@ private fun ConfirmEnd(onKeep: () -> Unit, onEnd: () -> Unit) {
                         .clickable { onEnd() }
                         .heightIn(min = 50.dp),
                     contentAlignment = Alignment.Center,
-                ) { Text("結束", color = c.onPhase, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.action_end), color = c.onPhase, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
             }
         }
     }
 }
 
-private fun phaseLabel(t: PhaseType) = when (t) {
-    PhaseType.PREP -> "準備"
-    PhaseType.WORK -> "運動"
-    PhaseType.REST -> "休息"
-    PhaseType.DONE -> "完成"
-}
+@Composable
+private fun phaseLabel(t: PhaseType) = stringResource(
+    when (t) {
+        PhaseType.PREP -> R.string.phase_prep
+        PhaseType.WORK -> R.string.phase_work
+        PhaseType.REST -> R.string.phase_rest
+        PhaseType.DONE -> R.string.phase_done
+    }
+)
 
+@Composable
 private fun roundText(s: RunState): String {
     val r = s.config.rounds
     return when (s.phaseType) {
-        PhaseType.PREP -> "共 $r 回合，準備開始"
-        PhaseType.WORK -> "第 ${s.currentRound} / $r 回合"
-        PhaseType.REST -> "第 ${s.currentRound} 回合完成，還剩 ${r - s.currentRound} 回合"
-        PhaseType.DONE -> "$r 回合全部完成"
+        PhaseType.PREP -> pluralStringResource(R.plurals.run_prep_rounds, r, r)
+        PhaseType.WORK -> stringResource(R.string.run_round, s.currentRound, r)
+        PhaseType.REST -> stringResource(R.string.run_rest_round, s.currentRound, r - s.currentRound)
+        PhaseType.DONE -> pluralStringResource(R.plurals.run_all_done, r, r)
     }
 }
 
+@Composable
 private fun nextText(s: RunState): String {
-    if (s.done) return "這次訓練總長"
-    val next = s.phases.getOrNull(s.phaseIndex + 1) ?: return "最後一段，撐住"
-    return "接下來　${phaseLabel(next.type)} ${fmtTime(next.dur)}"
+    if (s.done) return stringResource(R.string.run_total_time)
+    val next = s.phases.getOrNull(s.phaseIndex + 1) ?: return stringResource(R.string.run_last_segment)
+    return stringResource(R.string.run_next, phaseLabel(next.type), fmtTime(next.dur))
 }
 
 private fun pipFilled(s: RunState, r: Int): Boolean {

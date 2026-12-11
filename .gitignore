@@ -14,3 +14,6 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# 提示音修正前後的比較檔（python tools/gen_sounds.py 會重新產生）
+tools/sound_compare/

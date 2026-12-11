@@ -36,6 +36,10 @@ android {
     buildFeatures {
         compose = true
     }
+    androidResources {
+        // alert sounds are opened with AssetManager.openFd(), which needs them stored uncompressed
+        noCompress += "wav"
+    }
 }
 
 dependencies {

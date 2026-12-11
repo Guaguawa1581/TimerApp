@@ -1,6 +1,7 @@
 package com.frank.intervaltimer.model
 
 import android.content.Context
+import com.frank.intervaltimer.R
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -12,6 +13,7 @@ class TimerStore(context: Context) {
 
     private val prefs =
         context.applicationContext.getSharedPreferences("interval-timers", Context.MODE_PRIVATE)
+    private val res = context.resources // the Activity's, so seed names use the app language
 
     fun load(): List<TimerConfig> {
         val raw = prefs.getString(KEY, null) ?: return seed().also { save(it) }
@@ -58,7 +60,7 @@ class TimerStore(context: Context) {
     private fun seed(): List<TimerConfig> = listOf(
         TimerConfig.sanitize(null, "Timer 2", 40, 90, 3, 0, 0.8f, false),
         TimerConfig.sanitize(null, "Tabata", 20, 10, 8, 10, 0.9f, true),
-        TimerConfig.sanitize(null, "深蹲 5 組", 45, 120, 5, 5, 0.6f, true),
+        TimerConfig.sanitize(null, res.getString(R.string.seed_squats), 45, 120, 5, 5, 0.6f, true),
     )
 
     companion object {

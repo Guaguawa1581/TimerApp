@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 繁體中文。台灣、香港、澳門等繁體系統都會用這份（Android 依「文字」比對，
+     放在 values-zh 會被當成簡體，繁體手機反而用不到）。簡體中文系統會顯示英文。
+     要和 values/strings.xml（英文）保持同樣的字串。 -->
+<resources>
+    <string name="app_name">間歇計時器</string>
+
+    <!-- 階段 -->
+    <string name="phase_prep">準備</string>
+    <string name="phase_work">運動</string>
+    <string name="phase_rest">休息</string>
+    <string name="phase_done">完成</string>
+
+    <!-- 列表 -->
+    <string name="list_subtitle_empty">設定運動、休息和回合數</string>
+    <plurals name="list_timer_count">
+        <item quantity="other">%d 組計時器</item>
+    </plurals>
+    <string name="action_add">新增</string>
+    <string name="list_empty_title">還沒有計時器</string>
+    <string name="list_empty_body">按右上角「新增」，設定運動、休息和回合數。</string>
+    <string name="badge_sample">範例</string>
+    <string name="label_total">總長</string>
+    <string name="value_none">無</string>
+    <plurals name="unit_rounds">
+        <item quantity="other">回合</item>
+    </plurals>
+
+    <!-- 編輯 -->
+    <string name="edit_title_new">新增計時器</string>
+    <string name="edit_title_edit">編輯計時器</string>
+    <string name="edit_name_hint">計時器名稱</string>
+    <string name="default_timer_name">計時器 %d</string>
+    <string name="hint_work">每回合做多久</string>
+    <string name="hint_rest">回合之間，0:00 代表不休息</string>
+    <string name="label_rounds">回合</string>
+    <string name="hint_rounds">要做幾組</string>
+    <string name="label_prep">開始前倒數</string>
+    <string name="hint_prep">按下開始後，先給你時間就定位</string>
+    <string name="prep_off">不倒數</string>
+    <string name="prep_seconds">%d 秒</string>
+    <string name="label_volume">提示音量</string>
+    <string name="hint_volume">只套用在這組計時器，上限是手機目前的音量</string>
+    <string name="action_test">試聽</string>
+    <string name="label_vibrate">換段震動</string>
+    <string name="hint_vibrate">換到下一段和完成時，手機震動一下</string>
+    <string name="note_ends_without_rest">最後一回合做完就結束，不再休息</string>
+    <string name="note_no_rest">回合之間不休息，連續做完</string>
+    <string name="action_delete">刪除</string>
+    <string name="action_delete_confirm">再按一次刪除</string>
+    <string name="action_save">儲存</string>
+
+    <!-- 計時 -->
+    <string name="run_paused">已暫停</string>
+    <plurals name="run_prep_rounds">
+        <item quantity="other">共 %d 回合，準備開始</item>
+    </plurals>
+    <string name="run_round">第 %1$d / %2$d 回合</string>
+    <string name="run_rest_round">第 %1$d 回合完成，還剩 %2$d 回合</string>
+    <plurals name="run_all_done">
+        <item quantity="other">%d 回合全部完成</item>
+    </plurals>
+    <string name="run_total_time">這次訓練總長</string>
+    <string name="run_last_segment">最後一段，撐住</string>
+    <string name="run_next">接下來　%1$s %2$s</string>
+    <string name="action_again">再來一次</string>
+    <string name="action_back_to_list">回列表</string>
+    <string name="confirm_end_title">要結束這次訓練嗎？</string>
+    <string name="action_keep_going">繼續訓練</string>
+    <string name="action_end">結束</string>
+
+    <!-- 通知 -->
+    <string name="notif_channel">計時器</string>
+    <string name="notif_starting">準備中</string>
+    <plurals name="notif_done">
+        <item quantity="other">完成 · %d 回合</item>
+    </plurals>
+    <string name="notif_title">%1$s %2$s</string>
+    <string name="notif_title_paused">%1$s %2$s（已暫停）</string>
+    <string name="notif_round">第 %1$d/%2$d 回合</string>
+
+    <!-- 設定 -->
+    <string name="settings_title">設定</string>
+    <string name="settings_sound">提示音</string>
+    <string name="settings_sound_hint">套用到所有計時器，點一下就能試聽</string>
+    <string name="settings_listen">試聽</string>
+    <string name="sound_event_tick">倒數</string>
+    <string name="settings_language">語言</string>
+    <string name="language_system">跟隨系統</string>
+
+    <!-- 音效組 -->
+    <string name="sound_classic">經典方波</string>
+    <string name="sound_classic_desc">健身房牆上計時器那種嗶聲</string>
+    <string name="sound_soft">柔和雙音</string>
+    <string name="sound_soft_desc">圓潤不刺耳，運動是上升音、休息是下降音</string>
+    <string name="sound_bell">鐵琴</string>
+    <string name="sound_bell_desc">清脆明亮，帶一點餘音</string>
+    <string name="sound_digital">電子錶</string>
+    <string name="sound_digital_desc">短促高音，吵雜的健身房也聽得到</string>
+    <string name="sound_wood">木魚</string>
+    <string name="sound_wood_desc">木頭敲擊聲，比較安靜</string>
+
+    <!-- 第一次開啟時建立的範例計時器 -->
+    <string name="seed_squats">深蹲 5 組</string>
+</resources>

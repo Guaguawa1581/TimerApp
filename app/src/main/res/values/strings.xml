@@ -1,4 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- English: also the fallback for any system language without its own folder.
+     Traditional Chinese lives in values-zh-rTW/strings.xml (matches every zh-Hant locale:
+     TW, HK, MO; a plain values-zh folder would be read as Simplified and never match).
+     Keep both files in sync. -->
 <resources>
-    <string name="app_name">間歇計時器</string>
+    <string name="app_name">Interval Timer</string>
+
+    <!-- phases -->
+    <string name="phase_prep">Ready</string>
+    <string name="phase_work">Work</string>
+    <string name="phase_rest">Rest</string>
+    <string name="phase_done">Done</string>
+
+    <!-- list -->
+    <string name="list_subtitle_empty">Set work, rest and rounds</string>
+    <plurals name="list_timer_count">
+        <item quantity="one">%d timer</item>
+        <item quantity="other">%d timers</item>
+    </plurals>
+    <string name="action_add">Add</string>
+    <string name="list_empty_title">No timers yet</string>
+    <string name="list_empty_body">Tap “Add” at the top right to set work, rest and rounds.</string>
+    <string name="badge_sample">Sample</string>
+    <string name="label_total">Total</string>
+    <string name="value_none">None</string>
+    <plurals name="unit_rounds">
+        <item quantity="one">round</item>
+        <item quantity="other">rounds</item>
+    </plurals>
+
+    <!-- edit -->
+    <string name="edit_title_new">New timer</string>
+    <string name="edit_title_edit">Edit timer</string>
+    <string name="edit_name_hint">Timer name</string>
+    <string name="default_timer_name">Timer %d</string>
+    <string name="hint_work">How long each round lasts</string>
+    <string name="hint_rest">Between rounds, 0:00 means no rest</string>
+    <string name="label_rounds">Rounds</string>
+    <string name="hint_rounds">How many rounds to do</string>
+    <string name="label_prep">Countdown before start</string>
+    <string name="hint_prep">Time to get in position after you press start</string>
+    <string name="prep_off">Off</string>
+    <string name="prep_seconds">%d s</string>
+    <string name="label_volume">Alert volume</string>
+    <string name="hint_volume">Applies to this timer only, up to the phone\'s current volume</string>
+    <string name="action_test">Test</string>
+    <string name="label_vibrate">Vibrate on change</string>
+    <string name="hint_vibrate">Vibrates when the next segment starts and when you finish</string>
+    <string name="note_ends_without_rest">Ends after the last round, no final rest</string>
+    <string name="note_no_rest">No rest between rounds</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_delete_confirm">Tap again to delete</string>
+    <string name="action_save">Save</string>
+
+    <!-- run -->
+    <string name="run_paused">Paused</string>
+    <plurals name="run_prep_rounds">
+        <item quantity="one">%d round, get ready</item>
+        <item quantity="other">%d rounds, get ready</item>
+    </plurals>
+    <string name="run_round">Round %1$d / %2$d</string>
+    <string name="run_rest_round">Round %1$d done, %2$d to go</string>
+    <plurals name="run_all_done">
+        <item quantity="one">%d round complete</item>
+        <item quantity="other">All %d rounds complete</item>
+    </plurals>
+    <string name="run_total_time">Total workout time</string>
+    <string name="run_last_segment">Last one, hang in there</string>
+    <string name="run_next">Next: %1$s %2$s</string>
+    <string name="action_again">Again</string>
+    <string name="action_back_to_list">Back to list</string>
+    <string name="confirm_end_title">End this workout?</string>
+    <string name="action_keep_going">Keep going</string>
+    <string name="action_end">End</string>
+
+    <!-- notification -->
+    <string name="notif_channel">Timer</string>
+    <string name="notif_starting">Starting…</string>
+    <plurals name="notif_done">
+        <item quantity="one">Done · %d round</item>
+        <item quantity="other">Done · %d rounds</item>
+    </plurals>
+    <string name="notif_title">%1$s %2$s</string>
+    <string name="notif_title_paused">%1$s %2$s (paused)</string>
+    <string name="notif_round">Round %1$d/%2$d</string>
+
+    <!-- settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_sound">Alert sound</string>
+    <string name="settings_sound_hint">Used by every timer. Tap one to hear it.</string>
+    <string name="settings_listen">Listen</string>
+    <string name="sound_event_tick">Countdown</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_chinese_traditional" translatable="false">繁體中文</string>
+
+    <!-- sound packs -->
+    <string name="sound_classic">Classic beep</string>
+    <string name="sound_classic_desc">Square-wave beeps, like a gym wall timer</string>
+    <string name="sound_soft">Soft chime</string>
+    <string name="sound_soft_desc">Rounded tones, rising for work and falling for rest</string>
+    <string name="sound_bell">Glockenspiel</string>
+    <string name="sound_bell_desc">Bright metal bars with a ringing tail</string>
+    <string name="sound_digital">Digital watch</string>
+    <string name="sound_digital_desc">Short, high pips that cut through gym noise</string>
+    <string name="sound_wood">Woodblock</string>
+    <string name="sound_wood_desc">Quieter wooden knocks</string>
+
+    <!-- sample timers created on first launch -->
+    <string name="seed_squats">Squats × 5</string>
 </resources>
