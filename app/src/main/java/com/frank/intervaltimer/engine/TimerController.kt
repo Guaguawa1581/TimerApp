@@ -185,7 +185,7 @@ object TimerController {
         if (i != idx) {
             val first = idx == -1
             idx = i
-            if (!first) vibrate(180)
+            if (!first && config?.vibrate == true) vibrate(180)
         }
         emit(e)
     }
@@ -223,7 +223,7 @@ object TimerController {
         done = true
         tickJob?.cancel()
         if (!muted) playFinishSound()
-        vibratePattern(longArrayOf(0, 200, 100, 200, 100, 400))
+        if (config?.vibrate == true) vibratePattern(longArrayOf(0, 200, 100, 200, 100, 400))
         val cfg = config ?: return
         _state.value = RunState(
             config = cfg,

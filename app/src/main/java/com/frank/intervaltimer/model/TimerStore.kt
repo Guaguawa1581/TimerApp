@@ -40,6 +40,7 @@ class TimerStore(context: Context) {
         put("prep", t.prep)
         put("volume", t.volume.toDouble())
         put("sample", t.sample)
+        put("vibrate", t.vibrate)
     }
 
     private fun fromJson(o: JSONObject) = TimerConfig.sanitize(
@@ -51,6 +52,7 @@ class TimerStore(context: Context) {
         prep = o.optInt("prep", 0),
         volume = o.optDouble("volume", 0.8).toFloat(),
         sample = o.optBoolean("sample", false),
+        vibrate = o.optBoolean("vibrate", true),
     )
 
     private fun seed(): List<TimerConfig> = listOf(

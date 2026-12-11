@@ -28,6 +28,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,11 +78,12 @@ fun EditScreen(
     var rounds by remember { mutableIntStateOf(base.rounds) }
     var prep by remember { mutableIntStateOf(base.prep) }
     var volumePct by remember { mutableIntStateOf((base.volume * 100).toInt()) }
+    var vibrate by remember { mutableStateOf(base.vibrate) }
     var deleteArmed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
 
-    val previewConfig = TimerConfig.sanitize(base.id, name, work, rest, rounds, prep, volumePct / 100f, false)
+    val previewConfig = TimerConfig.sanitize(base.id, name, work, rest, rounds, prep, volumePct / 100f, false, vibrate)
 
     Column(
         Modifier
@@ -211,6 +214,28 @@ fun EditScreen(
                     ) { Text("試聽", color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
                 }
             }
+            Divider()
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 68.dp)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("換段震動", color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("換到下一段和完成時，手機震動一下", color = c.muted, fontSize = 12.sp)
+                }
+                Switch(
+                    checked = vibrate,
+                    onCheckedChange = { vibrate = it },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = c.onPhase,
+                        checkedTrackColor = c.work,
+                    ),
+                )
+            }
         }
 
         // preview
@@ -265,7 +290,7 @@ fun EditScreen(
                             TimerConfig.sanitize(
                                 base.id,
                                 name.ifBlank { "計時器 $newIndex" },
-                                work, rest, rounds, prep, volumePct / 100f, false,
+                                work, rest, rounds, prep, volumePct / 100f, false, vibrate,
                             )
                         )
                     }

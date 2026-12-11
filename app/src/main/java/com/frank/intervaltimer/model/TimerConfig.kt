@@ -24,6 +24,7 @@ data class TimerConfig(
     val prep: Int = 0,
     val volume: Float = 0.8f,
     val sample: Boolean = false,
+    val vibrate: Boolean = true,
 ) {
     /** prep + work*rounds + rest*(rounds-1) */
     val total: Int get() = prep + work * rounds + rest * max(0, rounds - 1)
@@ -55,6 +56,7 @@ data class TimerConfig(
             prep: Int,
             volume: Float,
             sample: Boolean,
+            vibrate: Boolean = true,
         ): TimerConfig = TimerConfig(
             id = if (!id.isNullOrBlank()) id else UUID.randomUUID().toString(),
             name = (name ?: "").trim().take(30).ifBlank { "未命名計時器" },
@@ -64,6 +66,7 @@ data class TimerConfig(
             prep = if (prep in PREP_OPTIONS) prep else 0,
             volume = volume.coerceIn(0f, 1f),
             sample = sample,
+            vibrate = vibrate,
         )
     }
 }
